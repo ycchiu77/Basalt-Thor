@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <mutex>
 #include <utility>
+#include "basalt/kernels/bs_mma_compat.cuh"
 
 namespace basalt::kernels::fp8_tma {
 
@@ -119,6 +120,9 @@ __device__ __forceinline__ void mma_bf16(float& c0, float& c1, float& c2, float&
 // existing row scales in FP32 after the MMA. No operand repacking is needed.
 __device__ __forceinline__ void mma_fp8_e4m3(float& c0, float& c1, float& c2, float& c3, unsigned a0, unsigned a1,
                                              unsigned a2, unsigned a3, unsigned b0, unsigned b1) {
+#if BASALT_BS_MMA_EMULATED
+    basalt::kernels::bs_compat::mma_e4m3_unit(c0, c1, c2, c3, a0, a1, a2, a3, b0, b1);
+#else
     constexpr unsigned kUnitScale8 = 0x7Fu;
     constexpr unsigned short kScaleBlockId = 0;
     constexpr unsigned short kScaleThreadId = 0;
@@ -129,6 +133,7 @@ __device__ __forceinline__ void mma_fp8_e4m3(float& c0, float& c1, float& c2, fl
                  : "+f"(c0), "+f"(c1), "+f"(c2), "+f"(c3)
                  : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1), "r"(kUnitScale8), "h"(kScaleBlockId),
                    "h"(kScaleThreadId), "r"(kUnitScale8), "h"(kScaleBlockId), "h"(kScaleThreadId));
+#endif
 }
 
 // ---- pipeline -----------------------------------------------------------------------------------------------------

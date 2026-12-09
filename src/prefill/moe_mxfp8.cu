@@ -9,6 +9,7 @@
 #include <cstdlib>
 
 #include "basalt/log.hpp"
+#include "basalt/kernels/bs_mma_compat.cuh"
 
 namespace basalt::prefill::mxfp8 {
 namespace {
@@ -56,6 +57,9 @@ __device__ __forceinline__ int swa(int rr, int lb) { return rr * kBK + (lb ^ ((r
 template <int KS>
 __device__ __forceinline__ void mma_mxfp8(float* c, const unsigned* a, unsigned b0, unsigned b1, unsigned sfa,
                                           unsigned sfb) {
+#if BASALT_BS_MMA_EMULATED
+    basalt::kernels::bs_compat::mma_mxf8_e4m3_1x(c[0], c[1], c[2], c[3], a[0], a[1], a[2], a[3], b0, b1, sfa, sfb, KS);
+#else
     constexpr unsigned short kBid = (unsigned short) KS;
     constexpr unsigned short kTid = 0;
     asm volatile("mma.sync.aligned.kind::mxf8f6f4.block_scale.scale_vec::1X.m16n8k32.row.col.f32.e4m3.e4m3.f32.ue8m0 "
@@ -63,6 +67,7 @@ __device__ __forceinline__ void mma_mxfp8(float* c, const unsigned* a, unsigned 
                  : "+f"(c[0]), "+f"(c[1]), "+f"(c[2]), "+f"(c[3])
                  : "r"(a[0]), "r"(a[1]), "r"(a[2]), "r"(a[3]), "r"(b0), "r"(b1),
                    "r"(sfa), "h"(kBid), "h"(kTid), "r"(sfb), "h"(kBid), "h"(kTid));
+#endif
 }
 
 // ---------------------------------------------------------------------------------------- planning & quantizer
