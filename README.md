@@ -26,16 +26,34 @@ Builds for sm_120/121 compile the same code as upstream.
 
 Only **Qwen4-35B-A3B** (NVFP4 pack `Qwen4-35B-A3B-NVFP4.basalt`, 34 GB, from [jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)) is built and tested on Thor. The other Basalt models are not.
 
-Measured on Jetson AGX Thor (JetPack 7 / L4T R39.2, CUDA 13.2) with the launcher's defaults: DFlash 2 drafter with `--spec 4`, 226,144-token context, `--ple-io ram`.
+### Tested results on Jetson AGX Thor (T5000)
 
-| | |
-|---|---|
-| Prefill | ~2,200–2,800 tok/s (3k to 115k-token prompts) |
-| Time to first token | 0.6–3.1 s up to 7.6k-token prompts; 41 s for 115k |
-| Decode | 92–132 tok/s (7.6–10.9 ms/token) |
-| HumanEval / HumanEval+ (thinking off) | 92.1% / 88.3% pass@1 |
+Test setup:
+- **Hardware:** Jetson AGX Thor Developer Kit (Jetson T5000 module), power mode MAXN.
+- **Software:** JetPack 7 / L4T R39.2, CUDA 13.2.
+- **Server settings:** the launcher's defaults: DFlash 2 drafter with `--spec 4`, 226,144-token context, `--ple-io ram`, one request at a time.
+- **Prompts:** slices of Basalt's docs plus "Summarize the text above in detail".
+- **Generation:** 256 tokens, greedy, thinking off, streamed.
+- **Prefill speed** = prompt tokens ÷ time to first token.
+- **Decode speed** = time between the first and last streamed token ÷ (tokens − 1).
 
-`--ple-io ram` keeps the model's n-gram table (~11 GB) in RAM. Reading it from disk instead (`direct`) cut prefill to ~110–330 tok/s on this machine.
+| Prompt tokens | Time to first token | Prefill | Decode latency | Decode speed |
+|---:|---:|---:|---:|---:|
+| 181 | 1.23 s | 147 tok/s | 10.4 ms/token | 96.6 tok/s |
+| 818 | 0.59 s | 1,386 tok/s | 7.6 ms/token | 131.9 tok/s |
+| 1,475 | 0.66 s | 2,233 tok/s | 9.7 ms/token | 103.1 tok/s |
+| 2,705 | 1.24 s | 2,175 tok/s | 8.9 ms/token | 112.3 tok/s |
+| 4,781 | 1.98 s | 2,417 tok/s | 10.9 ms/token | 91.5 tok/s |
+| 7,606 | 3.05 s | 2,490 tok/s | 9.0 ms/token | 111.6 tok/s |
+| 115,265 | 41.3 s | 2,791 tok/s | | |
+
+- **Short prompts:** the first row is the first request after loading, so its time to first token is mostly fixed start-up cost, not prefill.
+- **115k-token row:** a single retrieval test (find a code hidden in the prompt; answered correctly). Decode was not timed.
+- **Decode speed varies with the drafter's acceptance rate** (65–80% here), not with prompt length.
+
+Coding (thinking off): HumanEval 92.1% and HumanEval+ 88.3% pass@1. Code generation ran at ~180 tok/s.
+
+`--ple-io ram` keeps the model's n-gram table (~11 GB) in RAM. Reading it from disk instead (`direct`, which Basalt picked on its own for this machine's USB 2.0 SSD) measured only 112–332 tok/s prefill and 58–73 tok/s decode (8k context, default drafter settings).
 
 ## Build
 
