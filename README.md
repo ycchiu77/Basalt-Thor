@@ -1,4 +1,4 @@
-# basalt-Thor
+# Basalt-Thor
 
 A port of [Basalt](https://github.com/jesdga95/basalt), a local LLM inference engine by Jesús Gulfo, to the **NVIDIA Jetson AGX Thor** (Blackwell GPU, compute capability 11.0 / sm_110, Arm64, 128 GB unified memory).
 
@@ -45,7 +45,7 @@ Requirements:
 - Python 3.12+
 
 ```sh
-git clone https://github.com/ycchiu77/basalt-Thor && cd basalt-Thor
+git clone https://github.com/ycchiu77/Basalt-Thor && cd Basalt-Thor
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt ninja
 export PATH=$PWD/.venv/bin:$PATH CUDACXX=/usr/local/cuda-13.2/bin/nvcc
 cmake -S . -B build-thor -G Ninja -DCMAKE_BUILD_TYPE=Release \
