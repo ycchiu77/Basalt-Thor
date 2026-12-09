@@ -135,7 +135,7 @@ PP_SLACK = 3.0
 # The read of the engine's READY line has a timeout: a blocking read that never returns would hold the request turn
 # for good (the engine sits idle, so no watchdog fires). Generous: a cold model load is not a hang. A process that
 # says nothing for this long is ended, and the next request starts it again.
-ENGINE_READY_S = 900.0
+ENGINE_READY_S = 3600.0
 QUIT_S = 20.0            # an engine's time to end after QUIT
 QUIT_DISK_S = 300.0      # ... with a disk tier: it writes the conversations it holds first
 
