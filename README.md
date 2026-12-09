@@ -53,6 +53,11 @@ Test setup:
 
 Coding (thinking off): HumanEval 92.1% and HumanEval+ 88.3% pass@1. Code generation ran at ~180 tok/s.
 
+Perplexity (wikitext-2 test set): **7.54** (7.537 ± 0.053 over 147,900 tokens; 7.535 ± 0.127 on the first 100 chunks; top-1 accuracy 56.2%).
+- **Method:** llama.cpp's: 512-token chunks, the first 256 tokens read as context and the next 255 scored. Run through Basalt's own reference-free scoring mode (`score=N` in the engine's serve protocol) on Thor, so it includes the emulated FP4 kernels.
+- **Tokenizer:** the pack's own, so the number is comparable only with other runs of this same model.
+- **No BF16 comparison:** Basalt publishes no BF16 reference for Qwen4, so how much the NVFP4 compression costs is not measured here. For that, see [docs/precision/qwen4-35b-a3b.md](docs/precision/qwen4-35b-a3b.md).
+
 `--ple-io ram` keeps the model's n-gram table (~11 GB) in RAM. Reading it from disk instead (`direct`, which Basalt picked on its own for this machine's USB 2.0 SSD) measured only 112–332 tok/s prefill and 58–73 tok/s decode (8k context, default drafter settings).
 
 ## Build
